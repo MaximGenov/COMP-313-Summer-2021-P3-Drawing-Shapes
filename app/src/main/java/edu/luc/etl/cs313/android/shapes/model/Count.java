@@ -20,7 +20,12 @@ public class Count implements Visitor<Integer> {
 
 	@Override
 	public Integer onGroup(final Group g) {
-		return -2;
+		int c = 0;
+		for(Shape s : g.getShapes()){
+			c += s.accept(this);
+		}
+		return c;
+
 	}
 
 	@Override
@@ -30,21 +35,21 @@ public class Count implements Visitor<Integer> {
 
 	@Override
 	public Integer onOutline(final Outline o) {
-		return -1;
+		return o.getShape().accept(this);
 	}
 
 	@Override
 	public Integer onFill(final Fill c) {
-		return -1;
+		return c.getShape().accept(this);
 	}
 
 	@Override
 	public Integer onLocation(final Location l) {
-		return -3;
+		return l.getShape().accept(this);
 	}
 
 	@Override
 	public Integer onStrokeColor(final StrokeColor c) {
-		return -1;
+		return c.getShape().accept(this);
 	}
 }
