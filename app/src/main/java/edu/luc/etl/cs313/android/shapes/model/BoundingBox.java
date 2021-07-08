@@ -17,38 +17,66 @@ public class BoundingBox implements Visitor<Location> {
 
 	@Override
 	public Location onFill(final Fill f) {
-		return null;
+		return f.getShape().accept(this);
 	}
 
 	@Override
 	public Location onGroup(final Group g) {
+		int minx = (int) Double.POSITIVE_INFINITY;
+		int miny = (int) Double.POSITIVE_INFINITY;
+		int maxX = 0;
+		int maxY = 0;
+		for(Shape s : g.getShapes()){//Calculate maximum dimensions to embody all shapes from Group
+			if(s.accept(this).getX() < minx)
+				minx = s.accept(this).getX();
+			if(s.accept(this).getY() < miny)
+				miny = s.accept(this).getY();
+			if(s.accept(this).getX() > maxX)
+				maxX = s.accept(this).getX();
+			if(s.accept(this).getY() > maxY)
+				maxY = s.accept(this).getY();
 
-		return null;
+		}
+		return new Location(minx, miny, new Rectangle(maxX - minx, maxY - miny));
 	}
 
 	@Override
 	public Location onLocation(final Location l) {
 
-		return null;
+		return new Location(l.getX(), l.getY(), (Rectangle)(l.getShape().accept(this)).getShape());
 	}
 
 	@Override
 	public Location onRectangle(final Rectangle r) {
-		return null;
+		return new Location(0, 0, r);
 	}
 
 	@Override
 	public Location onStrokeColor(final StrokeColor c) {
-		return null;
+		return c.getShape().accept(this);
 	}
 
 	@Override
 	public Location onOutline(final Outline o) {
-		return null;
+		return o.getShape().accept(this);
 	}
 
 	@Override
 	public Location onPolygon(final Polygon s) {
-		return null;
+		int minx = (int) Double.POSITIVE_INFINITY;
+		int miny = (int) Double.POSITIVE_INFINITY;
+		int maxX = 0;
+		int maxY = 0;
+		for (Point p : s.getPoints()) {
+			if(p.getX() < minx)
+				minx = p.getX();
+			if(p.getY() < miny)
+				miny = p.getY();
+			if(p.getX() > maxX)
+				maxX = p.getX();
+			if(p.getY() > maxY)
+				maxY = p.getY();
+		}
+		return new Location(minx, miny, new Rectangle(maxX - minx, maxY - miny));
 	}
 }
