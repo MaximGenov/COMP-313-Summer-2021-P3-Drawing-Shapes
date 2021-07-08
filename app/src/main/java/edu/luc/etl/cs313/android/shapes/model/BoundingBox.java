@@ -31,10 +31,10 @@ public class BoundingBox implements Visitor<Location> {
 				minx = s.accept(this).getX();
 			if(s.accept(this).getY() < miny)
 				miny = s.accept(this).getY();
-			if(s.accept(this).getX() > maxX)
-				maxX = s.accept(this).getX();
-			if(s.accept(this).getY() > maxY)
-				maxY = s.accept(this).getY();
+			if(s.accept(this).getX() + ((Rectangle) (s.accept(this).getShape())).getWidth() > maxX)
+				maxX = s.accept(this).getX() + ((Rectangle) (s.accept(this).getShape())).getWidth();
+			if(s.accept(this).getY() + ((Rectangle) (s.accept(this).getShape())).getHeight() > maxY)
+				maxY = s.accept(this).getY() + ((Rectangle) (s.accept(this).getShape())).getHeight();
 
 		}
 		return new Location(minx, miny, new Rectangle(maxX - minx, maxY - miny));
@@ -43,7 +43,7 @@ public class BoundingBox implements Visitor<Location> {
 	@Override
 	public Location onLocation(final Location l) {
 
-		return new Location(l.getX(), l.getY(), (Rectangle)(l.getShape().accept(this)).getShape());
+		return new Location(l.getX()+l.getShape().accept(this).getX(), l.getY()+l.getShape().accept(this).getY(), (Rectangle)(l.getShape().accept(this)).getShape());
 	}
 
 	@Override
